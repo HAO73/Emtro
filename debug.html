@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Test Audio Emtro</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 800px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+    button {
+      padding: 10px 15px;
+      margin: 10px 0;
+      cursor: pointer;
+    }
+    #status {
+      margin: 20px 0;
+      padding: 10px;
+      background-color: #f0f0f0;
+      border-radius: 5px;
+    }
+  </style>
+</head>
+<body>
+  <h1>Test Audio Emtro</h1>
+  <p>Cette page permet de tester si le fichier audio fonctionne correctement.</p>
+  
+  <button id="playDirect">Jouer Directement</button>
+  <button id="playVueStyle">Jouer comme dans Vue</button>
+  <button id="checkFile">Vérifier le fichier</button>
+  
+  <div id="status">Status: En attente...</div>
+  
+  <script>
+    const statusEl = document.getElementById('status');
+    const audioPath = './src/assets/EmTro-Archetype.wav';
+    let audio = null;
+    
+    // Test de lecture directe
+    document.getElementById('playDirect').addEventListener('click', () => {
+      statusEl.textContent = 'Test de lecture directe...';
+      const audioEl = new Audio();
+      audioEl.src = audioPath;
+      audioEl.addEventListener('canplaythrough', () => {
+        statusEl.textContent += '\nAudio chargé avec succès!';
+        audioEl.play()
+          .then(() => {
+            statusEl.textContent += '\nLecture en cours!';
+          })
+          .catch(e => {
+            statusEl.textContent += '\nErreur de lecture: ' + e.message;
+          });
+      });
+      audioEl.addEventListener('error', (e) => {
+        statusEl.textContent += '\nErreur de chargement: ' + (e.message || 'Code d\'erreur: ' + audioEl.error.code);
+      });
+    });
+    
+    // Test façon Vue.js
+    document.getElementById('playVueStyle').addEventListener('click', () => {
+      statusEl.textContent = 'Test façon Vue.js...';
+      try {
+        if (!audio) {
+          audio = new Audio(audioPath);
+          audio.loop = true;
+          audio.addEventListener('canplaythrough', () => {
+            statusEl.textContent += '\nAudio prêt à la lecture!';
+          });
+          audio.addEventListener('error', (e) => {
+            statusEl.textContent += '\nErreur de chargement: ' + (e.message || 'Code d\'erreur: ' + audio.error.code);
+          });
+        }
+        
+        audio.play()
+          .then(() => {
+            statusEl.textContent += '\nLecture en cours!';
+          })
+          .catch(e => {
+            statusEl.textContent += '\nErreur de lecture: ' + e.message;
+          });
+      } catch (e) {
+        statusEl.textContent += '\nException: ' + e.message;
+      }
+    });
+    
+    // Vérifier le fichier
+    document.getElementById('checkFile').addEventListener('click', () => {
+      statusEl.textContent = 'Vérification du fichier...';
+      
+      // Utiliser fetch pour vérifier si le fichier existe
+      fetch(audioPath)
+        .then(response => {
+          if (response.ok) {
+            statusEl.textContent += '\nLe fichier existe! Code: ' + response.status;
+            return response.blob();
+          }
+          throw new Error('Fichier non trouvé. Code: ' + response.status);
+        })
+        .then(blob => {
+          statusEl.textContent += '\nTaille du fichier: ' + (blob.size / 1024).toFixed(2) + ' KB';
+          statusEl.textContent += '\nType MIME: ' + blob.type;
+        })
+        .catch(error => {
+          statusEl.textContent += '\nErreur: ' + error.message;
+        });
+    });
+  </script>
+</body>
+</html>

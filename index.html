@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Emtro - Version Simple</title>
+    <style>
+        @font-face {
+            font-family: 'LBrite';
+            src: url('./LBRITE.TTF') format('truetype');
+            font-weight: normal;
+            font-style: normal;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body, html {
+            width: 100%;
+            height: 100%;
+            font-family: 'LBrite', Arial, sans-serif;
+            overflow-x: hidden;
+            overflow-y: auto;
+        }
+
+        .image-background {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+        }
+
+        .image-background img {
+            min-width: 100%;
+            min-height: 100%;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .content {
+            position: relative;
+            z-index: 1;
+            color: white;
+            text-align: center;
+            padding: 2rem;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .content h1 {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+        }
+
+        .content p {
+            font-size: 1.5rem;
+            max-width: 800px;
+            margin: 0 auto;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.5);
+        }
+
+        .audio-button {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            padding: 15px 20px;
+            background-color: rgba(0, 0, 0, 0.8);
+            color: white;
+            border: 2px solid white;
+            border-radius: 5px;
+            cursor: pointer;
+            z-index: 999;
+            font-size: 16px;
+            font-family: 'LBrite', Arial, sans-serif;
+            box-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
+        }
+
+        .audio-button:hover {
+            background-color: rgba(50, 50, 50, 0.9);
+        }
+    </style>
+</head>
+<body>
+    <!-- Fond image -->
+    <div class="image-background">
+        <img src="./1746697793998.jpg" alt="Emtro Background">
+    </div>
+
+    <!-- Contenu principal -->
+    <div class="content">
+        <h1>EMTRO</h1>
+        <p>Bienvenue sur le site officiel d'Emtro</p>
+    </div>
+
+    <!-- Bouton audio simple -->
+    <button class="audio-button" id="audioButton">Jouer la musique</button>
+
+    <script>
+        // Logs de débogage
+        console.log("Chargement de la page simple.html");
+
+        // Récupérer des éléments
+        const audioButton = document.getElementById('audioButton');
+        
+        // Créer l'élément audio
+        const audio = new Audio('./src/assets/EmTro-Archetype.wav');
+        audio.loop = true;
+        
+        // Variable pour suivre l'état
+        let isPlaying = false;
+
+        // Ajouter le gestionnaire d'événements
+        audioButton.addEventListener('click', function() {
+            console.log("Bouton audio cliqué");
+            
+            if (isPlaying) {
+                audio.pause();
+                this.textContent = 'Jouer la musique';
+                isPlaying = false;
+                console.log("Audio mis en pause");
+            } else {
+                console.log("Tentative de lecture audio...");
+                
+                // Créer un contexte audio pour forcer l'interaction
+                const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                
+                // Jouer l'audio
+                const playPromise = audio.play();
+                
+                if (playPromise !== undefined) {
+                    playPromise
+                        .then(() => {
+                            audioButton.textContent = 'Couper le son';
+                            isPlaying = true;
+                            console.log("Lecture audio démarrée!");
+                        })
+                        .catch(error => {
+                            console.error("Erreur de lecture:", error);
+                            alert("Erreur lors de la lecture audio: " + error.message);
+                        });
+                }
+            }
+        });
+
+        // Log de fin de chargement
+        console.log("Page simple.html complètement chargée");
+    </script>
+</body>
+</html>

@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Audio Simple</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        button {
+            padding: 10px 20px;
+            margin: 10px 0;
+            cursor: pointer;
+        }
+        #log {
+            background-color: #f0f0f0;
+            padding: 10px;
+            border-radius: 5px;
+            margin-top: 20px;
+            white-space: pre-wrap;
+        }
+    </style>
+</head>
+<body>
+    <h1>Test Audio Emtro - Page Simple</h1>
+    <p>Cette page est conçue pour tester si le fichier audio peut être lu correctement, sans aucune dépendance à Vue.js ou d'autres frameworks.</p>
+
+    <button id="playButton">Jouer le son</button>
+    <button id="pauseButton">Pauser le son</button>
+    <button id="checkButton">Vérifier le fichier</button>
+
+    <div id="log">Logs apparaîtront ici...</div>
+
+    <script>
+        // Éléments DOM
+        const playButton = document.getElementById('playButton');
+        const pauseButton = document.getElementById('pauseButton');
+        const checkButton = document.getElementById('checkButton');
+        const logElement = document.getElementById('log');
+
+        // Chemins à tester
+        const paths = [
+            './src/assets/EmTro-Archetype.wav',
+            './assets/EmTro-Archetype.wav',
+            './EmTro-Archetype.wav'
+        ];
+
+        // Fonction pour ajouter des logs
+        function log(message) {
+            logElement.textContent += "\n" + message;
+            console.log(message);
+        }
+
+        // Initialisation
+        log("Page chargée. Bienvenue au test audio Emtro.");
+
+        // Audio
+        let audio = null;
+
+        // Événement de clic sur le bouton Play
+        playButton.addEventListener('click', () => {
+            log("Bouton Play cliqué");
+            
+            if (!audio) {
+                // Tester le premier chemin
+                testNextPath(0);
+            } else {
+                playAudio();
+            }
+        });
+
+        // Événement de clic sur le bouton Pause
+        pauseButton.addEventListener('click', () => {
+            log("Bouton Pause cliqué");
+            if (audio) {
+                audio.pause();
+                log("Audio mis en pause");
+            } else {
+                log("Aucun audio n'est chargé");
+            }
+        });
+
+        // Événement de clic sur le bouton Check
+        checkButton.addEventListener('click', () => {
+            log("Vérification des fichiers...");
+            checkFiles();
+        });
+
+        // Fonction pour tester les chemins un par un
+        function testNextPath(index) {
+            if (index >= paths.length) {
+                log("Tous les chemins ont été testés sans succès");
+                return;
+            }
+
+            const path = paths[index];
+            log(`Essai du chemin: ${path}`);
+
+            audio = new Audio(path);
+            
+            audio.addEventListener('canplaythrough', () => {
+                log(`Le fichier ${path} est chargé et prêt à être joué`);
+                playAudio();
+            });
+
+            audio.addEventListener('error', (e) => {
+                log(`Erreur avec ${path}: ${e.message || 'Code d\'erreur: ' + (audio.error ? audio.error.code : 'inconnu')}`);
+                
+                // Essayer le chemin suivant
+                testNextPath(index + 1);
+            });
+
+            // Démarrer le chargement
+            audio.load();
+        }
+
+        // Fonction pour jouer l'audio
+        function playAudio() {
+            log("Tentative de lecture...");
+            
+            const playPromise = audio.play();
+            if (playPromise !== undefined) {
+                playPromise
+                    .then(() => {
+                        log("Lecture audio démarrée avec succès!");
+                    })
+                    .catch(error => {
+                        log(`Erreur lors de la lecture: ${error.message}`);
+                    });
+            }
+        }
+
+        // Fonction pour vérifier si les fichiers existent
+        async function checkFiles() {
+            for (const path of paths) {
+                try {
+                    log(`Vérification de ${path}...`);
+                    const response = await fetch(path);
+                    
+                    if (response.ok) {
+                        const blob = await response.blob();
+                        log(`✅ ${path} existe!`);
+                        log(`   Taille: ${(blob.size / 1024).toFixed(2)} KB`);
+                        log(`   Type: ${blob.type}`);
+                    } else {
+                        log(`❌ ${path} n'existe pas (statut: ${response.status})`);
+                    }
+                } catch (error) {
+                    log(`❌ Erreur lors de la vérification de ${path}: ${error.message}`);
+                }
+            }
+        }
+    </script>
+</body>
+</html>

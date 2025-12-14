@@ -1,0 +1,9 @@
+{
+  "name": "emtro-website",
+  "version": "1.0.0",
+  "description": "Site web Emtro",
+  "main": "index.html",
+  "scripts": {
+    "serve": "npx serve"
+  }
+}
